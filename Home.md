@@ -1,13 +1,21 @@
-Welcome to the CQUTChatProject wiki!
+# CQUT Chat
 
-# title 1
+## 项目介绍
 
-## title 1 - 1
+这是一个用 C++ 开发即时通讯软件项目
 
-# title 2
+目前项目正在构建开发中
 
-## title 2 - 1
+## 📖 开发（学习）进度
 
-### title 2 - 1 - 1
+- [] Github 的基本使用
+- [] Git 的基本使用
+- [] C++ 语法学习
+- [] Qt 学习
 
-## title 2 - 2
+## 🚀 快速导航
+
+- 🔧 **环境配置**：[[Environment-Setup]]
+- 🐛 **项目规范**：[[Project-Standards]]
+- 📚 **学习资源**：[[Learning-Resources]]
+
