@@ -22,7 +22,7 @@
 
 ### Page 规范
 
-- 笔记标题格式：Github ID - 主题 - note.md
+- 笔记标题格式：`Github ID - 主题 - note.md`
 
 ## Git & Wiki 提交规范
 

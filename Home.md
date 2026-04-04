@@ -19,3 +19,9 @@
 - 🐛 **项目规范**：[[Project-Standards]]
 - 📚 **学习资源**：[[Learning-Resources]]
 
+## 个人笔记
+
+| rotas | Xuyooooo |
+|:---:|:---:|
+|[[rotas-cpp-note]]|[[Xuyooooo-cpp-note]]
+
