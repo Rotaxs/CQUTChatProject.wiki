@@ -20,6 +20,10 @@
 
 - 英文字母、标点和中文之间要有空格
 
+### Page 规范
+
+- 笔记标题格式：Github ID - 主题 - note.md
+
 ## Git & Wiki 提交规范
 
 采用 Agular 规范：`<type>: <description>`
