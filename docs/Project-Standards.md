@@ -24,10 +24,10 @@
 
 ### 插入图片
 
-插入图片用 `![图片描述](/images/笔记文件名/图片名.后缀)`
+插入图片用 `[[/images/笔记文件名/图片名.后缀]]`
 
 比如在 `/images/Environment-Setup/` 下有 `PixPin_2026-04-05_14-05-35` 文件，那么在 `Environment-Setup.md` 文件中要插入这张图片就可以这样写
-`![Markdown All in One](/images/Environment-Setup/PixPin_2026-04-05_14-05-35.png)`
+`[[/images/Environment-Setup/PixPin_2026-04-05_14-05-35.png]]`
 
 ### 其他细节
 
