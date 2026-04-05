@@ -156,15 +156,18 @@ $$
 
 ```
 $$
+\begin{aligned}
 a ^ 2 + b ^ 2 = c ^ 2\\
-
 \int x \mathrm{d}x = \dfrac{1}{2}x^2 + C
+\end{aligned}
 $$
 ```
 
 $$
-a ^ 2 + b ^ 2 = c ^ 2\\
-\int x \mathrm{d}x = \dfrac{1}{2}x^2
+\begin{aligned}
+ & a ^ 2 + b ^ 2 = c ^ 2\\
+ & \int x \mathrm{d}x = \dfrac{1}{2}x^2 + C
+\end{aligned}
 $$
 
 `log`, `sin`, `cos`, `ln`, `gcd` 等数学函数需要用正体，这些正体已经内置，可以写成`\log`, `\sin`, `\cos`, `\ln`, `\gcd`，显示为 $\log$, $\sin$, $\cos$, $\ln$, $\gcd$
