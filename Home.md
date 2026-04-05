@@ -32,9 +32,9 @@ gantt
 
 ## 🚀 快速导航
 
-- 🔧 **环境配置**：[[docs/Environment-Setup]]
-- 🐛 **项目规范**：[[docs/Project-Standards]]
-- 📚 **学习资源**：[[docs/Learning-Resources]]
+- 🔧 **环境配置**：[[Environment-Setup]]
+- 🐛 **项目规范**：[[Project-Standards]]
+- 📚 **学习资源**：[[Learning-Resources]]
 
 ## 📖 个人笔记
 
