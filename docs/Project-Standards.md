@@ -119,16 +119,6 @@
 ---
 
 ```
-> [!success]
-> 这是一个 success 引用块
-```
-
-> [!success]
-> 这是一个 success 引用块
-
---- 
-
-```
 > [!tip]
 > 这是一个 tip 引用块
 ```
@@ -145,17 +135,6 @@
 
 > [!warning]
 > 这是一个 warning 引用块
-
----
-
-```
-> [!danger]
-> 这是一个 danger 引用块
-```
-
-> [!danger]
-> 这是一个 danger 引用块
-
 
 ### 其他细节
 
@@ -178,6 +157,7 @@ $$
 ```
 $$
 a ^ 2 + b ^ 2 = c ^ 2\\
+
 \int x \mathrm{d}x = \dfrac{1}{2}x^2 + C
 $$
 ```
