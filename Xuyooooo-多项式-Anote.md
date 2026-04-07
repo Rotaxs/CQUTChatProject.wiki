@@ -13,7 +13,7 @@
 示例：$$P(x)=2x^3-6x^2+2x-1= ((2x−6)x+2)x−1$$
 此时，乘法次数直接变为$n$，加法次数为$n$。
 代码部分
-```
+```cpp
 double qin(double x)
 {
 	double sum=0;
