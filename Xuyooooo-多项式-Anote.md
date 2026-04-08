@@ -32,7 +32,7 @@ $$
 double qin(double x)
 {
 	double sum=0;
-	for(int i = n + 1; i >= 1; i--)
+	for(int i = n ; i >= 0; i--)
 	sum = sum * x + xishu[i]; // xishu[i]为n阶多项式里的i次方前系数
 	return sum;
 }
