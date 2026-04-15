@@ -40,5 +40,6 @@ gantt
 
 | rotas | Xuyooooo |
 |:---:|:---:|
-|[[rotas-cpp-note]]|[[Xuyooooo-cpp-note]]
+|[[rotas-cpp-note]]|[[Xuyooooo-cpp-note]]|
+||[[Xuyooooo-多项式-Anote]]|
 
