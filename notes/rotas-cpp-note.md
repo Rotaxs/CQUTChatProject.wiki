@@ -19,8 +19,6 @@ void add(T a, T b)
     cout << a + b << endl;
 }
 
-
-
 int main()
 {
     add(1, 2);
@@ -98,7 +96,6 @@ public:
 
 常成员函数保证函数内部不会对成员变量进行修改，通常用于只读函数
 
-```cpp
 ```cpp
 class Clock 
 {
@@ -197,6 +194,50 @@ cout << (int)a << endl;
 cout << static_cast<int>(aa) << endl;
 ```
 
+### 友元
+
+通过友元可以使得非类成员函数/类访问类私有和受保护的成员
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Point
+{
+private:
+    int _x, _y;
+public:
+    Point(int x, int y): _x(x), _y(y) {};
+    friend void get_point(const Point &p);
+    friend class Line;
+};
+
+class Line
+{
+public:
+    void get_point(const Point &p)
+    {
+        // 可访问 p 中的私有成员变量
+        cout << p._x << ' ' << p._y << endl;
+    }
+};
+
+void get_point(const Point &p)
+{
+    cout << p._x << ' ' << p._y << endl;
+}
+
+int main()
+{
+    Point p(1, 2);
+    Line l;
+    l.get_point(p);
+    get_point(p);
+    
+    return 0;
+}
+```
+
 ## 作用域和命名空间
 
 ### 静态变量
@@ -230,6 +271,46 @@ int main()
 类的静态成员变量不属于某个对象，而是属于这个类
 
 同时，静态成员变量不会占用对象内存
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Point
+{
+private:
+    static int cnt;
+public:
+    Point() { cnt++; }
+    ~Point() { cnt--; }
+    static int get_count()
+    {
+        // x = 100; // Error: 静态成员函数无 this 指针，只能访问静态成员
+        return cnt;
+    }
+};
+
+int Point::cnt = 0; // 类静态成员变量需要在全局初始化
+
+int main()
+{
+    Point p1;
+    // 可以通过对象访问公有静态成员函数
+    cout << p1.get_count() << endl; // 1
+    
+    Point *p2 = new Point();
+    // 通过类名访问静态成员函数
+    cout << Point::get_count() << endl; // 2
+    delete p2; // 析构
+    // 通过对象指针访问静态成员函数
+    cout << p2->get_count() << endl; // 1
+    
+    Point p3;
+    cout << Point::get_count() << endl; // 2
+    
+    return 0;
+}
+```
 
 ## 需要注意的一些规范
 
