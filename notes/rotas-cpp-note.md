@@ -238,6 +238,47 @@ int main()
 }
 ```
 
+#### `<<` 和 `>>` 运算符重载
+
+C++ 编译器在看到 `cout << (Object)a` 语句时，会依次寻找两个函数
+
+1. `cout.operator<<(Type of a)`，其中 `cout` 是 `ostream` 类的一个预定义对象
+2. `operator<<(ostream&, Type)`
+
+如果要实现自定义类型的输出，采用方法一必然不可取
+
+如果采用方法二，那么考虑到输出的数据需要调用 `a` 对象的成员，因此必须将该函数定义为 `a` 的友元
+
+同时，要想实现链式调用，我们可以返回 `ostream&` 对象
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class Clock
+{
+private:
+    int day, hour, minute;
+
+public:
+    Clock(int d, int h, int m) : day(d), hour(h), minute(m) {}
+    friend ostream& operator<<(ostream &os, Clock &c);
+};
+
+ostream& operator<<(ostream &os, Clock &c)
+{
+    os << c.day << ' ' << c.hour << ' ' << c.minute;
+    return os;
+}
+
+int main()
+{
+    Clock c(1, 1, 1);
+    cout << c << endl;
+    return 0;
+}
+```
+
 ## 作用域和命名空间
 
 ### 静态变量
