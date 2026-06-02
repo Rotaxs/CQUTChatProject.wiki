@@ -313,7 +313,7 @@ int main()
 
 有时会出现菱形继承关系，如下所示
 
-[[/images/notes/rotas-cpp-note/菱形继承.svg]]
+[[/images/notes/rotas-cpp-note/菱形继承.png]]
 
 ```cpp
 #include <iostream>
