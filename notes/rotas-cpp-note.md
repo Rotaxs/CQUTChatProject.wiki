@@ -75,6 +75,20 @@ public:
 };
 ```
 
+> [!note]
+> 常成员变量只能且必须通过初始化列表初始化
+> ```cpp
+> class A
+> {
+> private:
+>     const int m_x;
+>     // int m_x;
+> public:
+>     // A(int x = 1) {}
+>     A(int x = 1) : m_x(x) {}
+> };
+> ```
+
 不写默认构造函数写新的会将默认构造覆盖，习惯性地将默认构造函数写上
 
 #### 复制构造函数
@@ -277,6 +291,103 @@ int main()
     cout << c << endl;
     return 0;
 }
+```
+
+### 继承
+
+#### 继承方式
+
+一个类 `Derived` 继承自 `Base` 有三种方式
+
+以下展示子类以三种方式继承基类后不同权限的成员在子类中的权限
+
+| 基类中的成员权限 | 公有继承 | 保护继承 | 私有继承 |
+|:---:|:---:|:---:|:---:|
+| `public` | `public` | `protected` | `private` |
+| `protected` | `protected` | `protected` | `private` |
+| `private` | 不可访问 | 不可访问 | 不可访问 |
+
+
+
+#### 虚基类
+
+有时会出现菱形继承关系，如下所示
+
+[[/images/notes/rotas-cpp-note/菱形继承.svg]]
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class A
+{
+public:
+    int x = 10;
+};
+
+class B : public A
+{};
+
+class C : public A
+{};
+
+class D : public B, public C
+{};
+
+int main()
+{
+    D d;
+    // cout << d.x << endl; // Error: x 不明确
+    // cout << d.A::x << endl; // Error: C 不直接继承自 A
+    cout << d.B::x << endl;
+    cout << d.C::x << endl;
+    return 0;
+}
+```
+
+除了指定变量作用域，还可以使用**虚继承**
+
+```cpp
+#include <iostream>
+#include <cassert>
+#include <vector>
+using namespace std;
+
+class A
+{
+public:
+    int x = 10;
+};
+
+class B : virtual public A
+{};
+
+class C : virtual public A
+{};
+
+class D : public B, public C
+{};
+
+int main()
+{
+    D d;
+    cout << d.x << endl;
+    return 0;
+}
+```
+
+由于 B 和 C 虚继承自 A，因此 D 在继承自 B、C 时只会复制一份 A 中变量的空间
+
+如果要在 D 中实现构造函数，需要先实现 A 的初始化，再实现 B、C 的初始化，最后实现 D 的初始化
+
+```cpp
+class D : public B, public C
+{
+private:
+    int val;
+public:
+    D(...) : A(...), B(...), C(...), val(...) {};
+};
 ```
 
 ## 作用域和命名空间
