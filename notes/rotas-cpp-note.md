@@ -341,7 +341,7 @@ int main()
 {
     D d;
     // cout << d.x << endl; // Error: x 不明确
-    // cout << d.A::x << endl; // Error: C 不直接继承自 A
+    // cout << d.A::x << endl; // Error: D 不直接继承自 A
     cout << d.B::x << endl;
     cout << d.C::x << endl;
     return 0;
@@ -352,8 +352,6 @@ int main()
 
 ```cpp
 #include <iostream>
-#include <cassert>
-#include <vector>
 using namespace std;
 
 class A
