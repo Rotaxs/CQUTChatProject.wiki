@@ -259,7 +259,7 @@ C++ 编译器在看到 `cout << (Object)a` 语句时，会依次寻找两个函�
 1. `cout.operator<<(Type of a)`，其中 `cout` 是 `ostream` 类的一个预定义对象
 2. `operator<<(ostream&, Type)`
 
-如果要实现自定义类型的输出，采用方法一必然不可取
+如果要实现自定义类型的输出，采用方法一必然不可取（这要求我们修改 `ostream` 类）
 
 如果采用方法二，那么考虑到输出的数据需要调用 `a` 对象的成员，因此必须将该函数定义为 `a` 的友元
 
@@ -292,6 +292,9 @@ int main()
     return 0;
 }
 ```
+
+> [!note]
+> 习惯上，我们会写 `cout << object` 而不是 `object << cout`，因此一般将 `ostream&` 对象作为第一个参数
 
 ### 继承
 
@@ -389,6 +392,142 @@ public:
     D(...) : A(...), B(...), C(...), val(...) {};
 };
 ```
+
+### 多态
+
+#### 对象切片
+
+前面我们知道，使用子类可以创建父类的对象，如下
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class A
+{
+public:
+    void display() const
+    {
+        cout << "A" << endl;
+    }
+};
+
+class B : public A 
+{
+public:
+    void display() const
+    {
+        cout << "B" << endl;
+    }
+};
+
+int main()
+{
+    A a = B();
+    a.display(); // 输出 A
+    return 0;
+}
+```
+
+显然，B 应该包含比 A 更多的信息，当将一个 B 类的对象赋值给 A 类的对象后，B 类对象中的信息无法全部传递给 A，因此，这里的 a 实际上获取到了 B 类的对象切片
+
+> [!note]
+> 一个 B 的对象中，其内存的前部分是父类 A 中成员变量的内存，后面才是 B 自身成员变量的内存。又普通成员函数调用是在编译期确定的，当编译器发现当前对象是父类 A 时，其调用的还是 A 的成员函数。因此在赋值时 B 比 A 多出来的部分全部被“切掉”了
+
+#### 虚函数
+
+既然直接赋值会在运行期发生对象切片，那么直接用指针是否可行？答案依然是否定的（无法直接触发多态）。
+
+在编译期，编译器看到一个 `A*` 类型的指针访问普通成员函数 `display()` 时，采用的是静态绑定——它只看指针的声明类型，直接在编译期把 A::display() 的地址写死在调用处，而根本不会理会内存中是否完整保留了 B 的数据。
+
+要想解决这个问题，需要使用关键字 `virtual`。
+
+然而，由于指针已经被声明为 `A*` 类型，编译器在编译阶段根本无法预知运行期它到底指向 A 还是 B，因此无法直接写死正确的函数地址。
+
+为了破局，C++ 引入了**虚表**（vtable）和**虚指针**（vptr）机制：
+
+编译器发现类中有虚函数时，会在常量区为该类生成一张虚表，里面记录着该类所有虚函数的真实地址。
+
+同时，在实例化对象时，会在对象内存的最前面强制塞入一个虚指针 `vptr`，指向对应的虚表。
+
+如此一来，当指针访问虚函数时，编译器不再写死地址，而是生成一段动态指令。当程序在运行期执行到这里时，CPU 会顺着指针摸到对象的头部，通过 `vptr` 找到对应的虚表，从而精准捞出子类或父类函数的真实地址。
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class A
+{
+public:
+    virtual void display() const
+    {
+        cout << "A" << endl;
+    }
+};
+
+class B : public A 
+{
+public:
+    virtual void display() const override
+    {
+        cout << "B" << endl;
+    }
+};
+
+
+int main()
+{
+    B b;
+    A *ptr = &b;
+    ptr->display();
+    return 0;
+}
+```
+
+在重写父类的虚函数时，有时会因为函数名错误或参数列表错误（甚至是常函数不匹配）导致虚函数重写失败，因此 C++ 引入 `override` 关键字，当函数不匹配时，C++ 编译器就会报错
+
+#### 虚析构函数
+
+同样的可以解释虚析构函数
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class A
+{
+public:
+    virtual ~A()
+    {
+        cout << "A deconstruct" << endl;
+    }
+};
+
+class B : public A 
+{
+public:
+    virtual ~B()
+    {
+        cout << "B deconstruct" << endl;
+    }
+};
+
+int main()
+{
+    A *ptr = new B();
+    delete ptr;
+    return 0;
+}
+
+// output : 
+// B deconstruct
+// A deconstruct
+```
+
+> [!important]
+> 需要说明的时，**析构函数一般都应该被声明为虚函数**
+
+
 
 ## 作用域和命名空间
 
