@@ -60,7 +60,7 @@ int main()
 }
 ```
 
-初始化列表
+#### 初始化列表
 
 ```cpp
 class Clock 
@@ -91,6 +91,38 @@ public:
 
 不写默认构造函数写新的会将默认构造覆盖，习惯性地将默认构造函数写上
 
+**初始化列表中变量的初始化顺序取决于变量声明的顺序，而非初始化列表中写的变量的顺序**
+
+如果不用初始化列表而直接在构造函数中定义变量，会浪费内存，如下
+
+```cpp
+#include <iostream>
+using namespace std;
+
+class B
+{
+public: 
+    B() { cout << "B was called with " << endl; }
+    B(int x) { cout << "B was called with " << x << "!" << endl; }
+};
+
+class A
+{
+public:
+    B m_B; // 调用 B 的默认构造函数
+    A(int x)
+    {
+        m_B = B(x); // 调用 B 的构造函数
+    }
+};
+
+int main()
+{
+    A a(1);
+    return 0;
+}
+```
+
 #### 复制构造函数
 
 用已有对象初始化新的对象
@@ -105,6 +137,46 @@ public:
     Clock(const Clock &c): day(c.day), hour(c.hour), minute(c.minute) { } // 复制 c 的值
 };
 ```
+
+### 常成员变量
+
+常成员变量无法被修改，但是可以在初始化列表中进行初始化
+
+```cpp
+class Test
+{
+public:
+    const int a;
+    Test() : a(1)
+    {}
+};
+
+class Test
+{
+public:
+    const int a;
+    Test()
+    {
+        // a = 1; // Error
+    }
+};
+```
+
+> [!tip]
+> 注意常量指针，下面的写法是正确的
+>
+> ```cpp
+> class Test
+> {
+> public:
+>     const int *a;
+>     Test()
+>     {
+>         a = nullptr;
+>     }
+> };
+> ```
+
 
 ### 常成员函数
 
@@ -134,7 +206,24 @@ public:
 
 ```
 
-如果成员变量用 `mutable` 关键字修饰，那么在常成员函数中也能对其值进行修改
+> [!note]
+> 如果成员变量用 `mutable` 关键字修饰，那么在常成员函数中也能对其值进行修改
+> 此外，在 `lambda` 表达式中，如果按值捕获，也无法修改外部变量传进来的值，这个可以将函数声明为 `mutable`，如下
+>
+> ```cpp
+> int main()
+> {
+>     int x = 1;
+>     auto func = [=]() mutable
+>     {
+>         x++;
+>         cout << x << endl;
+>     };
+>     func(); // 2
+>     cout << x << endl; // 1
+>     return 0;
+> }
+> ```
 
 ### this 指针
 
@@ -317,6 +406,7 @@ int main()
 有时会出现菱形继承关系，如下所示
 
 [[/images/notes/rotas-cpp-note/菱形继承.png]]
+
 
 ```cpp
 #include <iostream>
@@ -523,7 +613,7 @@ int main()
 ```
 
 > [!important]
-> 需要说明的时，**析构函数一般都应该被声明为虚函数**
+> 需要说明的是，**析构函数一般都应该被声明为虚函数**
 
 
 
@@ -600,6 +690,35 @@ int main()
     return 0;
 }
 ```
+
+> [!note]
+> 与类相似，结构体中的静态成员也是所有对象公有的，因此不能像下面这样初始化
+> 
+> ```cpp
+> struct Entity
+> {
+>     int a;
+>     static int b;
+> }
+> int main()
+> {
+>     Entity e = {1, 2};
+>     return 0;
+> }
+> ```
+>
+> 这是因为 $b$ 不是对象 $e$ 的成员
+> 但是，像下面这样对静态变量赋值仍然是可以的
+>
+> ```cpp
+> int Entity::b;
+> int main()
+> {
+>     Entity e;
+>     e.b = 1;
+>     return 0;
+> }
+> ```
 
 ## 需要注意的一些规范
 
