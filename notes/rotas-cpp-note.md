@@ -112,7 +112,7 @@ public:
     B m_B; // 调用 B 的默认构造函数
     A(int x)
     {
-        m_B = B(x); // 调用 B 的构造函数
+        m_B = B(x); // 调用 B 的复制构造函数
     }
 };
 
@@ -136,6 +136,38 @@ public:
     Clock(int d, int h, int m): day(d), hour(h), minute(m) { }
     Clock(const Clock &c): day(c.day), hour(c.hour), minute(c.minute) { } // 复制 c 的值
 };
+```
+
+几个触发复制构造的条件
+
+- 使用现有对象初始化新对象
+- 按值传递对象作为函数参数
+- 按值返回对象
+
+如果没有显式的定义拷贝构造函数，那么编译器会自动生成一个默认的复制构造函数，且这个构造函数会逐个拷贝所有非静态成员变量
+
+> [!tip]
+> 默认复制构造在处理指针变量时是浅拷贝，即值复制地址，而不是复制值，因此会存在多个对象指向同一块内存的情况，可能会导致**双重释放**
+
+#### `explicit` 关键字
+
+如果将构造函数用 `explicit` 修饰，这意味着这个类的对象只能被显式地构造，例如
+
+```cpp
+class A
+{
+public:
+    int m_x;
+    explicit A(int x) : m_x(x) {}
+    A& operator=(const int &other) { m_x = other; }
+};
+
+int main()
+{
+    // A a = 1; // Error：不再被允许
+    A a(1);
+    return 0;
+}
 ```
 
 ### 常成员变量
@@ -719,6 +751,92 @@ int main()
 >     return 0;
 > }
 > ```
+
+## 智能指针
+
+智能指针可以避免手动管理内存，例如智能指针指向地空间在作用域结束后会被自动释放，而不用手动 `delete`
+
+如下实现一个简单的智能指针
+
+```cpp
+template <typename T>
+class ScopedPtr
+{
+private:
+    T* m_ptr;
+public:
+    ScopedPtr(T* ptr) : m_ptr(ptr)
+    {
+        cout << "Created Scoped Ptr" << endl;
+    }
+    ~ScopedPtr()
+    {
+        cout << "Destroyed Scoped Ptr" << endl;
+        delete m_ptr;
+    }
+};
+
+int main()
+{
+    {
+        // 隐式地调用构造函数
+        ScopedPtr<int> ptr1 = new int(5); // 出作用域时被销毁
+        int *ptr2 = new int(1); // 不会被自动销毁
+    }
+    return 0;
+}
+```
+
+### unique_ptr
+
+`unique_ptr` 实现了对独占式拥有概念的独占，这意味着在同一时刻，只能有一个 `unique_ptr` 指向某一块内存，因此其具有下面的性质
+
+- 不能拷贝：不能把一个 `unique_ptr` 赋值给另一个
+- 可以移动：只能只用 `std::move()` 转移所有权
+
+```cpp
+#include <iostream>
+#include <memory>
+using namespace std;
+
+class Entity
+{
+public:
+    Entity()
+    {
+        cout << "Create Entity" << endl;
+    }
+    ~Entity()
+    {
+        cout << "Destroy Entity" << endl;
+    }
+
+    void print() {}
+};
+
+int main()
+{
+    {
+        // unique_ptr<Entity> ptr = new Entity(); // Error: 不支持隐式转换
+        unique_ptr<Entity> ptr(new Entity());
+        unique_ptr<Entity> ptr = make_unique<Entity>(); // 更加安全
+        ptr->print();
+
+        // unique_ptr<Entity> e = ptr // Error: unique_ptr 无法赋值
+    }
+    return 0;
+}
+```
+
+这里推荐使用 `make_unique` 创建 `unique_ptr`，因为这样可以避免异常
+
+### shared_ptr
+
+与 `unique_ptr` 不同，`shared_ptr` 允许多个指针指向同一块内存，但是会有一个引用计数机制，`shared_ptr` 会用一块额外的空间存储指向这块内存的指针数量
+
+如此，只有当计数器为 0 时，这块内存才会被释放，不会存在野指针的情况
+
+同样的，也简易使用 `make_shared` 创建 `shared_ptr` 指针，因为这样可以避免多次复制内存
 
 ## 需要注意的一些规范
 
